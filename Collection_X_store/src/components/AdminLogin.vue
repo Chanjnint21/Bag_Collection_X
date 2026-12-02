@@ -20,12 +20,12 @@ async function signIn() {
 </script>
 
 <template>
-  <v-main>
+  <v-main style="background: #26262A">
     <v-container class="d-flex align-center justify-center" style="min-height: 100vh">
       <v-card width="400" max-width="100%" class="pa-6">
         <div class="text-center mb-4">
-          <v-icon icon="mdi-shield-account-outline" size="40" color="primary" />
-          <h1 class="text-h5 mt-2">Store manager sign in</h1>
+          <v-icon icon="mdi-shield-account-outline" size="40" color="#26262A" />
+          <h1 class="text-h5 mt-2">Collection X member</h1>
         </div>
         <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mb-3">{{ error }}</v-alert>
         <v-form @submit.prevent="signIn">
@@ -35,7 +35,7 @@ async function signIn() {
             :type="show ? 'text' : 'password'"
             :append-inner-icon="show ? 'mdi-eye-off' : 'mdi-eye'" @click:append-inner="show = !show"
           />
-          <v-btn type="submit" color="primary" block size="large" :loading="loading">Sign in</v-btn>
+          <v-btn type="submit" block size="large" :loading="loading" color="#26262A">Sign in</v-btn>
         </v-form>
         <v-btn to="/" variant="text" block class="mt-2">Back to shop</v-btn>
       </v-card>

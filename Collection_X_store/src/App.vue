@@ -15,6 +15,13 @@ import { snack } from '@/composables/useSnack';
 </template>
 
 <style>
-html, body, .v-application { font-family: 'Instrument Sans', system-ui, sans-serif !important; }
+html, body,
+.v-application,
+.v-application [class^="text-"],
+.v-application [class*=" text-"],
+.v-btn, .v-field__input, .v-label, .v-chip, .v-data-table,
+input, textarea, button {
+  font-family: 'Space Mono', ui-monospace, monospace !important;
+}
 h1, h2, h3, .v-toolbar-title { letter-spacing: -0.01em; }
 </style>

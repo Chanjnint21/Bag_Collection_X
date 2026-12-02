@@ -33,18 +33,29 @@ function open(b) { selected.value = b; dialog.value = true; }
 </script>
 
 <template>
-  <v-app-bar flat color="surface" border="b">
-    <v-container class="d-flex align-center py-0" style="max-width: 1400px">
-      <v-icon icon="mdi-bag-personal-outline" color="primary" class="mr-2" />
-      <v-toolbar-title class="font-weight-bold">Bag Shop</v-toolbar-title>
-      <v-spacer />
-      <v-text-field
-        v-model="search" placeholder="Search bags" prepend-inner-icon="mdi-magnify"
-        hide-details clearable density="compact" max-width="320" class="d-none d-sm-flex"
-      />
-      <v-btn icon="mdi-shield-account-outline" to="/admin" variant="text" aria-label="Admin" class="ml-2" />
-    </v-container>
-  </v-app-bar>
+  <v-app-bar flat color="#26262A" border="b">
+  <v-container class="py-0" style="max-width: 1400px; width: 100%">
+    <v-row align="center" no-gutters>
+      <!-- Left: logo + name -->
+      <v-col cols="auto" class="d-flex align-center">
+        <v-img src="/Logo_png.png" alt="Collection X" height="36" width="120" contain />
+      </v-col>
+
+      <!-- Middle: search (hidden on phones) -->
+      <v-col class="d-none d-sm-flex justify-end px-4">
+        <v-text-field
+          v-model="search" placeholder="Search bags" prepend-inner-icon="mdi-magnify"
+          hide-details clearable style="width: 100%; max-width: 520px"
+        />
+      </v-col>
+
+      <!-- Right: admin button -->
+      <v-col cols="auto" class="ml-auto">
+        <v-btn icon="mdi-shield-account-outline" to="/admin" variant="text" aria-label="Admin" />
+      </v-col>
+    </v-row>
+  </v-container>
+</v-app-bar>
 
   <v-main>
     <v-container style="max-width: 1400px">

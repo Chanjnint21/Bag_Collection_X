@@ -12,9 +12,9 @@ export default createVuetify({
                     surface: '#FFFFFF',
                     'on-background': '#26262A', // charcoal
                     'on-surface': '#26262A',
-                    primary: '#2F4A43', // deep green-grey, restrained
+                    primary: '#26262A', // charcoal
                     secondary: '#8A8278', // warm grey
-                    success: '#3F7D58',
+                    success: '#3F7D58', // green, muted
                     warning: '#B7791F',
                     error: '#B3402F',
                 },
