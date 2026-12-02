@@ -1,0 +1,110 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import { supabase } from '@/lib/supabase';
+import { formatPrice, stockStatus } from '@/lib/format';
+import InquiryDialog from '@/components/InquiryDialog.vue';
+const route = useRoute();
+const products = ref([]);
+const categories = ref([]);
+const loading = ref(true);
+const error = ref('');
+const search = ref('');
+const category = ref('all');
+const selected = ref(null);
+const dialog = ref(false);
+onMounted(async () => {
+    const [p, c] = await Promise.all([
+        supabase.from('products').select('*, categories(name, slug)').order('created_at', { ascending: false }),
+        supabase.from('categories').select('*').order('name'),
+    ]);
+    if (p.error || c.error)
+        error.value = 'Could not load the catalog. Please refresh and try again.';
+    products.value = p.data ?? [];
+    categories.value = c.data ?? [];
+    loading.value = false;
+});
+const filtered = computed(() => {
+    const q = (search.value ?? '').trim().toLowerCase();
+    return products.value.filter((b) => (category.value === 'all' || b.categories?.slug === category.value) &&
+        (!q || b.name.toLowerCase().includes(q) || (b.description ?? '').toLowerCase().includes(q)));
+});
+function open(b) { selected.value = b; dialog.value = true; }
+</script>
+
+<template>
+  <v-app-bar flat color="surface" border="b">
+    <v-container class="d-flex align-center py-0" style="max-width: 1400px">
+      <v-icon icon="mdi-bag-personal-outline" color="primary" class="mr-2" />
+      <v-toolbar-title class="font-weight-bold">Bag Shop</v-toolbar-title>
+      <v-spacer />
+      <v-text-field
+        v-model="search" placeholder="Search bags" prepend-inner-icon="mdi-magnify"
+        hide-details clearable density="compact" max-width="320" class="d-none d-sm-flex"
+      />
+      <v-btn icon="mdi-shield-account-outline" to="/admin" variant="text" aria-label="Admin" class="ml-2" />
+    </v-container>
+  </v-app-bar>
+
+  <v-main>
+    <v-container style="max-width: 1400px">
+      <v-alert v-if="route.query.denied" type="warning" variant="tonal" class="mb-4" closable>
+        That account does not have store manager access.
+      </v-alert>
+
+      <v-text-field
+        v-model="search" placeholder="Search bags" prepend-inner-icon="mdi-magnify"
+        hide-details clearable class="d-sm-none mb-3"
+      />
+
+      <v-chip-group v-model="category" mandatory selected-class="bg-primary" class="mb-4">
+        <v-chip value="all" filter>All Bags</v-chip>
+        <v-chip v-for="c in categories" :key="c.id" :value="c.slug" filter>{{ c.name }}</v-chip>
+      </v-chip-group>
+
+      <v-alert v-if="error" type="error" variant="tonal">{{ error }}</v-alert>
+
+      <v-row v-if="loading">
+        <v-col v-for="n in 8" :key="n" cols="12" sm="6" md="4" lg="3">
+          <v-skeleton-loader type="image, article, actions" />
+        </v-col>
+      </v-row>
+
+      <v-row v-else-if="filtered.length">
+        <v-col v-for="b in filtered" :key="b.id" cols="12" sm="6" md="4" lg="3">
+          <v-card class="h-100 d-flex flex-column" hover @click="open(b)">
+            <v-img :src="b.image_url ?? ''" aspect-ratio="1" cover class="bg-grey-lighten-3">
+              <template #placeholder>
+                <div class="d-flex fill-height align-center justify-center">
+                  <v-icon icon="mdi-bag-personal-outline" size="48" color="secondary" />
+                </div>
+              </template>
+              <v-chip
+                :color="stockStatus(b.stock_quantity).color" size="small" class="ma-2"
+                :prepend-icon="stockStatus(b.stock_quantity).icon" variant="flat"
+              >{{ stockStatus(b.stock_quantity).label }}</v-chip>
+            </v-img>
+            <v-card-item>
+              <v-card-title class="text-wrap text-body-1 font-weight-bold">{{ b.name }}</v-card-title>
+              <v-card-subtitle class="pt-1">
+                <v-chip v-if="b.categories" size="x-small" label>{{ b.categories.name }}</v-chip>
+              </v-card-subtitle>
+            </v-card-item>
+            <v-card-text class="text-h6 pt-0">{{ formatPrice(b.price) }}</v-card-text>
+            <v-spacer />
+            <v-card-actions class="px-4 pb-4">
+              <v-btn block color="primary" variant="flat" @click.stop="open(b)">Inquire Now</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+
+      <div v-else class="text-center text-medium-emphasis py-16">
+        <v-icon icon="mdi-bag-suitcase-off-outline" size="48" class="mb-2" />
+        <div>No bags match your search. Try another category or clear the search.</div>
+      </div>
+    </v-container>
+
+    <InquiryDialog v-model="dialog" :product="selected" />
+  </v-main>
+</template>
