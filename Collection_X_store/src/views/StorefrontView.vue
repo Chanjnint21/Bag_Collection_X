@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { supabase } from '@/lib/supabase';
 import { formatPrice, stockStatus } from '@/lib/format';
 import InquiryDialog from '@/components/InquiryDialog.vue';
+import { useDisplay } from 'vuetify'
 const route = useRoute();
 const products = ref([]);
 const categories = ref([]);
@@ -13,6 +14,13 @@ const search = ref('');
 const category = ref('all');
 const selected = ref(null);
 const dialog = ref(false);
+const { mobile } = useDisplay()
+const banners = [
+  { src: '/banners/banner1.jpg', alt: 'New arrivals' },
+  { src: '/banners/banner2.jpg', alt: 'Best sellers' },
+  { src: '/banners/banner3.jpg', alt: 'Travel collection' },
+  { src: '/banners/banner4.jpg', alt: 'Summer sale' },
+]
 onMounted(async () => {
     const [p, c] = await Promise.all([
         supabase.from('products').select('*, categories(name, slug)').order('created_at', { ascending: false }),
@@ -30,6 +38,18 @@ const filtered = computed(() => {
         (!q || b.name.toLowerCase().includes(q) || (b.description ?? '').toLowerCase().includes(q)));
 });
 function open(b) { selected.value = b; dialog.value = true; }
+const contact = {
+  phone: '+855 12 345 678',
+  email: 'hello@collectionx.com',
+  address: 'Phnom Penh, Cambodia',
+}
+const socials = [
+  { icon: 'fa-brands fa-tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@yourshop' },
+  { icon: 'fa-brands fa-telegram', label: 'Telegram', url: 'https://t.me/yourshop' },
+  { icon: 'fa-brands fa-facebook-f', label: 'Facebook', url: 'https://facebook.com/yourshop' },
+  { icon: 'fa-brands fa-instagram', label: 'Instagram', url: 'https://instagram.com/yourshop' },
+]
+const year = new Date().getFullYear()
 </script>
 
 <template>
@@ -59,6 +79,22 @@ function open(b) { selected.value = b; dialog.value = true; }
 
   <v-main>
     <v-container style="max-width: 1400px">
+      <v-carousel
+        cycle
+        :interval="4000"
+        :height="mobile ? 180 : 380"
+        hide-delimiter-background
+        show-arrows="hover"
+        class="mb-4 rounded-lg"
+      >
+        <v-carousel-item
+          v-for="(b, i) in banners"
+          :key="i"
+          :src="b.src"
+          :alt="b.alt"
+          cover
+        />
+      </v-carousel>
       <v-alert v-if="route.query.denied" type="warning" variant="tonal" class="mb-4" closable>
         That account does not have store manager access.
       </v-alert>
@@ -118,4 +154,55 @@ function open(b) { selected.value = b; dialog.value = true; }
 
     <InquiryDialog v-model="dialog" :product="selected" />
   </v-main>
+  <v-footer class="pa-0" color="#26262A" style="color: #fff">
+  <v-container style="max-width: 1400px" class="py-10">
+    <v-row>
+      <v-col cols="12" md="4">
+        <v-img src="/Logo_png.png" alt="Collection X" height="40" width="140" contain class="mb-3" />
+        <p class="text-body-2" style="opacity: .75">Quality bags for every day and every journey.</p>
+      </v-col>
+
+      <v-col cols="12" sm="6" md="4">
+        <div class="text-subtitle-1 font-weight-bold mb-2">About us</div>
+        <p class="text-body-2" style="opacity: .75">
+          Collection X brings you carefully chosen totes, crossbody bags, backpacks and travel bags.
+          Message us to ask about stock, prices or special orders.
+        </p>
+      </v-col>
+
+      <v-col cols="12" sm="6" md="4">
+        <div class="text-subtitle-1 font-weight-bold mb-2">Contact</div>
+        <div class="text-body-2 mb-1">
+          <v-icon icon="mdi-phone-outline" size="18" class="mr-2" />
+          <a :href="`tel:${contact.phone.replace(/\s/g, '')}`" class="footer-link">{{ contact.phone }}</a>
+        </div>
+        <div class="text-body-2 mb-1">
+          <v-icon icon="mdi-email-outline" size="18" class="mr-2" />
+          <a :href="`mailto:${contact.email}`" class="footer-link">{{ contact.email }}</a>
+        </div>
+        <div class="text-body-2 mb-3">
+          <v-icon icon="mdi-map-marker-outline" size="18" class="mr-2" />{{ contact.address }}
+        </div>
+        <div class="d-flex ga-2">
+          <v-btn
+            v-for="s in socials" :key="s.label" :href="s.url" target="_blank" rel="noopener"
+            :aria-label="s.label" icon variant="outlined" size="small" color="white"
+          >
+            <i :class="s.icon" style="font-size: 16px"></i>
+          </v-btn>
+        </div>
+      </v-col>
+    </v-row>
+
+    <v-divider class="my-6" style="border-color: rgba(255,255,255,.15)" />
+    <div class="text-caption text-center" style="opacity: .6">
+      © {{ year }} Collection X. All rights reserved.
+    </div>
+  </v-container>
+</v-footer>
 </template>
+
+<style scoped>
+.footer-link { color: inherit; text-decoration: none; }
+.footer-link:hover { text-decoration: underline; }
+</style>
